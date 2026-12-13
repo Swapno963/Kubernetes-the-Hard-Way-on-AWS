@@ -1,0 +1,19 @@
+1. Create ssh key
+
+cd ~/.ssh/
+aws ec2 create-key-pair --key-name kubernetes --output text --query 'KeyMaterial' > kubernetes.id_rsa
+chmod 400 kubernetes.id_rsa
+
+
+ssh-keygen -y -f ~/.ssh/kubernetes.id_rsa > ~/.ssh/kubernetes.id_rsa.pub
+
+aws ec2 import-key-pair \
+  --region ap-southeast-1 \
+  --key-name kubernetes \
+  --public-key-material fileb://~/.ssh/kubernetes.id_rsa.pub
+
+aws ec2 describe-key-pairs --region ap-southeast-1 --key-names kubernetes
+
+
+2. Create Infrastructure
+pulumi up --yes
